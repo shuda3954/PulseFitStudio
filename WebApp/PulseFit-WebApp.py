@@ -135,7 +135,28 @@ elif page == "Classes":
 elif page == "Members":
 
     st.title("Member Management")
-    st.info("Member management will be developed here.")
+    st.subheader("Add a New Member")
+
+    with st.form("member_form"):
+
+        name = st.text_input("Full Name")
+        phone = st.text_input("Phone")
+        email = st.text_input("Email")
+        join_date = st.date_input("Join Date")
+        plan = st.selectbox("Plan", ["Monthly", "Pay-per-class"])
+        status = st.selectbox("Status", ["Active", "Expired"])
+
+        submitted = st.form_submit_button("Add Member")
+
+        if submitted:
+            if name and phone and email:
+                db.add_member(name, phone, email, str(join_date), plan, status)
+                st.success(f"{name} added successfully!")
+            else:
+                st.error("Please complete all fields.")
+
+    st.subheader("All Members")
+    st.dataframe(db.get_members(), width="stretch")
 
 # BOOKINGS
 elif page == "Bookings":

@@ -20,6 +20,18 @@ def create_tables():
                 class_capacity   INTEGER NOT NULL
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS members (
+                member_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+                member_name   TEXT NOT NULL,
+                member_phone  TEXT NOT NULL,
+                member_email  TEXT NOT NULL,
+                join_date     TEXT NOT NULL,
+                member_plan   TEXT NOT NULL,
+                member_status TEXT NOT NULL
+            )
+        """)
+    
 def add_class(name, instructor, date, time, capacity):
     with connect() as conn:
         conn.execute(
