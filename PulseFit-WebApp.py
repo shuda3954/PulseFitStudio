@@ -1,0 +1,152 @@
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+
+# PAGE CONFIGURATION
+st.set_page_config(
+    page_title="PulseFit Studio",
+    page_icon="✦",
+    layout="wide"
+)
+
+# CUSTOM CSS
+st.markdown("""
+<style>
+.stApp {
+    background-color: #101014;
+    color: #FFFFFF;
+}
+
+[data-testid="stSidebar"] {
+    background-color: #1B151B;
+}
+
+h1, h2, h3 {
+    color: #F5EAF0;
+}
+
+[data-testid="stMetric"] {
+    background-color: #211A21;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #542638;
+}
+
+.stButton button {
+    background-color: #8F2948;
+    color: white;
+    border-radius: 8px;
+    border: none;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+# SIDEBAR
+st.sidebar.title("✦ PULSEFIT")
+st.sidebar.caption("STUDIO MANAGEMENT")
+
+page = st.sidebar.radio(
+    "NAVIGATION",
+    [
+        "Dashboard",
+        "Classes",
+        "Members",
+        "Bookings",
+        "Payments",
+        "Equipment"
+    ]
+)
+
+# DASHBOARD
+if page == "Dashboard":
+
+    st.title("Welcome to PulseFit Studio")
+    st.caption("Your fitness studio at a glance.")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Members", "21")
+    col2.metric("Classes", "20")
+    col3.metric("Bookings", "21")
+    col4.metric("Revenue", "RM 225")
+
+    st.divider()
+
+    st.subheader("Payment Overview")
+
+    payment_data = pd.DataFrame({
+        "Status": ["Paid", "Pending"],
+        "Amount": [225, 100]
+    })
+
+    fig = px.pie(
+        payment_data,
+        names="Status",
+        values="Amount",
+        hole=0.6,
+        color="Status",
+        color_discrete_map={
+            "Paid": "#A94363",
+            "Pending": "#D6A0B2"
+        }
+    )
+
+    fig.update_layout(
+        paper_bgcolor="#101014",
+        font_color="white"
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+
+    st.subheader("Studio Overview")
+    st.write("Manage your classes, members and bookings.")
+
+# CLASSES
+elif page == "Classes":
+
+    st.title("Class Management")
+
+    st.subheader("Add a New Class")
+
+    with st.form("class_form"):
+
+        name = st.text_input("Class Name")
+        instructor = st.text_input("Instructor")
+        capacity = st.number_input(
+            "Capacity",
+            min_value=1,
+            value=15
+        )
+
+        submitted = st.form_submit_button("Add Class")
+
+        if submitted:
+            if name and instructor:
+                st.success(f"{name} added successfully!")
+            else:
+                st.error("Please complete all fields.")
+
+# MEMBERS
+elif page == "Members":
+
+    st.title("Member Management")
+    st.info("Member management will be developed here.")
+
+# BOOKINGS
+elif page == "Bookings":
+
+    st.title("Bookings & Waitlists")
+    st.info("Booking management will be developed here.")
+
+# PAYMENTS
+elif page == "Payments":
+
+    st.title("Payment Management")
+    st.info("Payment tracking will be developed here.")
+
+# EQUIPMENT
+elif page == "Equipment":
+
+    st.title("Equipment Management")
+    st.info("Equipment maintenance will be developed here.")
