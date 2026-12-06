@@ -158,4 +158,16 @@ def add_equipment(name, status, last_service, notes):
 def get_equipment():
     with connect() as conn:
         return pd.read_sql("SELECT * FROM maintenance", conn)
-    
+def count_rows(table):
+    with connect() as conn:
+        return conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+
+def get_payment_totals():
+    with connect() as conn:
+        paid = conn.execute(
+            "SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payment_status = 'paid'"
+        ).fetchone()[0]
+        pending = conn.execute(
+            "SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payment_status = 'pending'"
+        ).fetchone()[0]
+        return paid, pending

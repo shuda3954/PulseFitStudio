@@ -67,40 +67,45 @@ if page == "Dashboard":
     st.title("Welcome to PulseFit Studio")
     st.caption("Your fitness studio at a glance.")
 
+    paid, pending = db.get_payment_totals()
+
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric("Members", "21")
-    col2.metric("Classes", "20")
-    col3.metric("Bookings", "21")
-    col4.metric("Revenue", "RM 225")
+    col1.metric("Members", db.count_rows("members"))
+    col2.metric("Classes", db.count_rows("classes"))
+    col3.metric("Bookings", db.count_rows("bookings"))
+    col4.metric("Revenue", f"RM {paid:.2f}")
 
     st.divider()
 
     st.subheader("Payment Overview")
 
-    payment_data = pd.DataFrame({
-        "Status": ["Paid", "Pending"],
-        "Amount": [225, 100]
-    })
+    if paid == 0 and pending == 0:
+        st.info("No payments recorded yet.")
+    else:
+        payment_data = pd.DataFrame({
+            "Status": ["Paid", "Pending"],
+            "Amount": [paid, pending]
+        })
 
-    fig = px.pie(
-        payment_data,
-        names="Status",
-        values="Amount",
-        hole=0.6,
-        color="Status",
-        color_discrete_map={
-            "Paid": "#A94363",
-            "Pending": "#D6A0B2"
-        }
-    )
+        fig = px.pie(
+            payment_data,
+            names="Status",
+            values="Amount",
+            hole=0.6,
+            color="Status",
+            color_discrete_map={
+                "Paid": "#A94363",
+                "Pending": "#D29DAF"
+            }
+        )
 
-    fig.update_layout(
-        paper_bgcolor="#101014",
-        font_color="white"
-    )
+        fig.update_layout(
+            paper_bgcolor="#101014",
+            font_color="white"
+        )
 
-    st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     st.subheader("Studio Overview")
     st.write("Manage your classes, members and bookings.")
