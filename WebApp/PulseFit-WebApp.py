@@ -1,6 +1,9 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import database as db
+
+db.create_tables()
 
 # PAGE CONFIGURATION
 st.set_page_config(
@@ -106,26 +109,27 @@ if page == "Dashboard":
 elif page == "Classes":
 
     st.title("Class Management")
-
     st.subheader("Add a New Class")
 
     with st.form("class_form"):
 
         name = st.text_input("Class Name")
         instructor = st.text_input("Instructor")
-        capacity = st.number_input(
-            "Capacity",
-            min_value=1,
-            value=15
-        )
+        date = st.date_input("Date")
+        time = st.time_input("Time")
+        capacity = st.number_input("Capacity", min_value=1, value=15)
 
         submitted = st.form_submit_button("Add Class")
 
         if submitted:
             if name and instructor:
+                db.add_class(name, instructor, str(date), time.strftime("%H:%M"), capacity)
                 st.success(f"{name} added successfully!")
             else:
                 st.error("Please complete all fields.")
+
+    st.subheader("All Classes")
+    st.dataframe(db.get_classes(), width="stretch")
 
 # MEMBERS
 elif page == "Members":
