@@ -211,7 +211,33 @@ elif page == "Bookings":
 elif page == "Payments":
 
     st.title("Payment Management")
-    st.info("Payment tracking will be developed here.")
+    st.subheader("Record a Payment")
+
+    choices = db.get_booking_choices()
+
+    if choices.empty:
+        st.warning("Make a booking first.")
+    else:
+        options = {}
+        for row in choices.itertuples():
+            options[f"Booking {row.booking_id} - {row.member_name} - {row.class_name}"] = (row.member_id, row.booking_id)
+
+        with st.form("payment_form"):
+
+            choice = st.selectbox("Booking", list(options.keys()))
+            amount = st.number_input("Amount (RM)", min_value=0.0, value=25.0, step=1.0)
+            payment_date = st.date_input("Payment Date")
+            status = st.selectbox("Status", ["paid", "pending"])
+
+            submitted = st.form_submit_button("Record Payment")
+
+            if submitted:
+                member_id, booking_id = options[choice]
+                db.add_payment(int(member_id), int(booking_id), float(amount), str(payment_date), status)
+                st.success("Payment recorded!")
+
+    st.subheader("All Payments")
+    st.dataframe(db.get_payments(), width="stretch")
 
 # EQUIPMENT
 elif page == "Equipment":

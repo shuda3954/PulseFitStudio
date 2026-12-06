@@ -41,6 +41,16 @@ def create_tables():
                 attendance     TEXT NOT NULL
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS payments (
+                payment_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+                member_id      INTEGER NOT NULL,
+                booking_id     INTEGER NOT NULL,
+                amount         REAL NOT NULL,
+                payment_date   TEXT NOT NULL,
+                payment_status TEXT NOT NULL
+            )
+        """)
     
 def add_class(name, instructor, date, time, capacity):
     with connect() as conn:
@@ -102,6 +112,29 @@ def get_bookings():
         return pd.read_sql("""
             SELECT b.booking_id, m.member_name, c.class_name, c.class_date,
                    b.booking_status, b.attendance
+            FROM bookings b
+            JOIN members m ON b.member_id = m.member_id
+            JOIN classes c ON b.class_id = c.class_id
+        """, conn)
+def add_payment(member_id, booking_id, amount, payment_date, status):
+    with connect() as conn:
+        conn.execute(
+            "INSERT INTO payments (member_id, booking_id, amount, payment_date, payment_status) VALUES (?, ?, ?, ?, ?)",
+            (member_id, booking_id, amount, payment_date, status)
+        )
+
+def get_payments():
+    with connect() as conn:
+        return pd.read_sql("""
+            SELECT p.payment_id, m.member_name, p.booking_id,
+                   p.amount, p.payment_date, p.payment_status
+            FROM payments p
+            JOIN members m ON p.member_id = m.member_id
+        """, conn)
+def get_booking_choices():
+    with connect() as conn:
+        return pd.read_sql("""
+            SELECT b.booking_id, b.member_id, m.member_name, c.class_name
             FROM bookings b
             JOIN members m ON b.member_id = m.member_id
             JOIN classes c ON b.class_id = c.class_id
