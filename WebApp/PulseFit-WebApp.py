@@ -108,7 +108,29 @@ if page == "Dashboard":
         st.plotly_chart(fig, width="stretch")
 
     st.subheader("Studio Overview")
-    st.write("Manage your classes, members and bookings.")
+
+    availability = db.get_class_availability()
+
+    if availability.empty:
+        st.info("Add a class to see the studio overview.")
+    else:
+        bookings = db.get_bookings()
+        waitlisted = len(bookings[bookings["booking_status"] == "waitlisted"])
+
+        top = availability.sort_values("booked", ascending=False).iloc[0]
+
+        left, right = st.columns(2)
+
+        if top["booked"] > 0:
+            left.metric("Most Popular Class", top["class_name"])
+            left.caption(f"{top['class_instructor']} - {top['booked']} confirmed bookings")
+        else:
+            left.metric("Most Popular Class", "None yet")
+
+        right.metric("On Waitlist", waitlisted)
+
+        st.subheader("Class Availability")
+        st.dataframe(availability, width="stretch")
 
 # CLASSES
 elif page == "Classes":

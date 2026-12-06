@@ -171,3 +171,15 @@ def get_payment_totals():
             "SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payment_status = 'pending'"
         ).fetchone()[0]
         return paid, pending
+def get_class_availability():
+    with connect() as conn:
+        df = pd.read_sql("""
+            SELECT c.class_id, c.class_name, c.class_instructor,
+                   c.class_capacity, COUNT(b.booking_id) AS booked
+            FROM classes c
+            LEFT JOIN bookings b
+                ON b.class_id = c.class_id AND b.booking_status = 'confirmed'
+            GROUP BY c.class_id
+        """, conn)
+    df["slots_left"] = df["class_capacity"] - df["booked"]
+    return df
