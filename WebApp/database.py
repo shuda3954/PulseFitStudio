@@ -51,6 +51,15 @@ def create_tables():
                 payment_status TEXT NOT NULL
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS maintenance (
+                equipment_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+                equipment_name TEXT NOT NULL,
+                status         TEXT NOT NULL,
+                last_service   TEXT NOT NULL,
+                notes          TEXT NOT NULL
+            )
+        """)
     
 def add_class(name, instructor, date, time, capacity):
     with connect() as conn:
@@ -139,3 +148,14 @@ def get_booking_choices():
             JOIN members m ON b.member_id = m.member_id
             JOIN classes c ON b.class_id = c.class_id
         """, conn)
+def add_equipment(name, status, last_service, notes):
+    with connect() as conn:
+        conn.execute(
+            "INSERT INTO maintenance (equipment_name, status, last_service, notes) VALUES (?, ?, ?, ?)",
+            (name, status, last_service, notes)
+        )
+
+def get_equipment():
+    with connect() as conn:
+        return pd.read_sql("SELECT * FROM maintenance", conn)
+    

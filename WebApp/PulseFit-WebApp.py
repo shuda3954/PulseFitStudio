@@ -243,4 +243,24 @@ elif page == "Payments":
 elif page == "Equipment":
 
     st.title("Equipment Management")
-    st.info("Equipment maintenance will be developed here.")
+    st.subheader("Add Equipment")
+
+    with st.form("equipment_form"):
+
+        name = st.text_input("Equipment Name")
+        status = st.selectbox("Status", ["Good", "Needs Repair", "Under Maintenance"])
+        last_service = st.date_input("Last Service Date")
+        notes = st.text_input("Notes")
+
+        submitted = st.form_submit_button("Add Equipment")
+
+        if submitted:
+            if name and notes:
+                db.add_equipment(name, status, str(last_service), notes)
+                st.success(f"{name} added successfully!")
+            else:
+                st.error("Please complete all fields.")
+
+    st.subheader("All Equipment")
+    st.dataframe(db.get_equipment(), width="stretch")
+    
