@@ -31,6 +31,16 @@ def create_tables():
                 member_status TEXT NOT NULL
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS bookings (
+                booking_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+                member_id      INTEGER NOT NULL,
+                class_id       INTEGER NOT NULL,
+                booking_date   TEXT NOT NULL,
+                booking_status TEXT NOT NULL,
+                attendance     TEXT NOT NULL
+            )
+        """)
     
 def add_class(name, instructor, date, time, capacity):
     with connect() as conn:
@@ -42,3 +52,57 @@ def add_class(name, instructor, date, time, capacity):
 def get_classes():
     with connect() as conn:
         return pd.read_sql("SELECT * FROM classes", conn)
+
+def add_member(name, phone, email, join_date, plan, status):
+    with connect() as conn:
+        conn.execute(
+            "INSERT INTO members (member_name, member_phone, member_email, join_date, member_plan, member_status) VALUES (?, ?, ?, ?, ?, ?)",
+            (name, phone, email, join_date, plan, status)
+        )
+
+
+def get_members():
+    with connect() as conn:
+        return pd.read_sql("SELECT * FROM members", conn)
+
+def add_booking(member_id, class_id, booking_date):
+    with connect() as conn:
+        # 1. Has this member already booked this class?
+        already = conn.execute(
+            "SELECT COUNT(*) FROM bookings WHERE member_id = ? AND class_id = ?",
+            (member_id, class_id)
+        ).fetchone()[0]
+        if already > 0:
+            return "duplicate"
+
+        # 2. How many seats are there, and how many are taken?
+        capacity = conn.execute(
+            "SELECT class_capacity FROM classes WHERE class_id = ?",
+            (class_id,)
+        ).fetchone()[0]
+        taken = conn.execute(
+            "SELECT COUNT(*) FROM bookings WHERE class_id = ? AND booking_status = 'confirmed'",
+            (class_id,)
+        ).fetchone()[0]
+
+        # 3. Seat free = confirmed, class full = waitlisted
+        if taken < capacity:
+            status = "confirmed"
+        else:
+            status = "waitlisted"
+
+        conn.execute(
+            "INSERT INTO bookings (member_id, class_id, booking_date, booking_status, attendance) VALUES (?, ?, ?, ?, ?)",
+            (member_id, class_id, booking_date, status, "pending")
+        )
+        return status
+
+def get_bookings():
+    with connect() as conn:
+        return pd.read_sql("""
+            SELECT b.booking_id, m.member_name, c.class_name, c.class_date,
+                   b.booking_status, b.attendance
+            FROM bookings b
+            JOIN members m ON b.member_id = m.member_id
+            JOIN classes c ON b.class_id = c.class_id
+        """, conn)

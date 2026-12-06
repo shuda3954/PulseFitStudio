@@ -162,7 +162,50 @@ elif page == "Members":
 elif page == "Bookings":
 
     st.title("Bookings & Waitlists")
-    st.info("Booking management will be developed here.")
+    st.subheader("Make a Booking")
+
+    members = db.get_members()
+    classes = db.get_classes()
+
+    if members.empty or classes.empty:
+        st.warning("Add at least one member and one class first.")
+    else:
+        member_options = {}
+        for row in members.itertuples():
+            member_options[f"{row.member_name} (ID {row.member_id})"] = row.member_id
+
+        class_options = {}
+        for row in classes.itertuples():
+            class_options[f"{row.class_name} - {row.class_date} {row.class_time} (ID {row.class_id})"] = row.class_id
+
+        with st.form("booking_form"):
+
+            member_choice = st.selectbox("Member", list(member_options.keys()))
+            class_choice = st.selectbox("Class", list(class_options.keys()))
+            booking_date = st.date_input("Booking Date")
+
+            submitted = st.form_submit_button("Book Class")
+
+            if submitted:
+                result = db.add_booking(
+                    int(member_options[member_choice]),
+                    int(class_options[class_choice]),
+                    str(booking_date)
+                )
+                if result == "confirmed":
+                    st.success("Booking confirmed!")
+                elif result == "waitlisted":
+                    st.warning("Class is full. Member added to the waitlist.")
+                else:
+                    st.error("This member already booked this class.")
+
+    bookings = db.get_bookings()
+
+    st.subheader("All Bookings")
+    st.dataframe(bookings, width="stretch")
+
+    st.subheader("Waitlist")
+    st.dataframe(bookings[bookings["booking_status"] == "waitlisted"], width="stretch")
 
 # PAYMENTS
 elif page == "Payments":
