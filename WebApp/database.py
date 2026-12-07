@@ -1,6 +1,7 @@
 import sqlite3
 import os
 import pandas as pd
+import hashlib
 
 # The database file is saved next to this file, inside the WebApp folder
 DB_FILE = os.path.join(os.path.dirname(__file__), "PulseFit.db")
@@ -58,6 +59,13 @@ def create_tables():
                 status         TEXT NOT NULL,
                 last_service   TEXT NOT NULL,
                 notes          TEXT NOT NULL
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                username      TEXT PRIMARY KEY,
+                password_hash TEXT NOT NULL,
+                role          TEXT NOT NULL
             )
         """)
     
@@ -183,3 +191,22 @@ def get_class_availability():
         """, conn)
     df["slots_left"] = df["class_capacity"] - df["booked"]
     return df
+def hash_password(password):
+    return hashlib.sha256(password.encode()).hexdigest()
+
+def add_user(username, password, role):
+    with connect() as conn:
+        conn.execute(
+            "INSERT OR IGNORE INTO users (username, password_hash, role) VALUES (?, ?, ?)",
+            (username, hash_password(password), role)
+        )
+
+def check_login(username, password):
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT role FROM users WHERE username = ? AND password_hash = ?",
+            (username, hash_password(password))
+        ).fetchone()
+    if row is None:
+        return None
+    return row[0]

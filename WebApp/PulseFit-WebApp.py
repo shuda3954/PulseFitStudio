@@ -44,6 +44,35 @@ h1, h2, h3 {
 </style>
 """, unsafe_allow_html=True)
 
+# LOGIN
+db.add_user("admin", "admin123", "admin")
+
+if "role" not in st.session_state:
+    st.session_state.role = None
+    st.session_state.username = ""
+
+if st.session_state.role is None:
+
+    st.title("✦ PulseFit Studio")
+    st.subheader("Studio Administrator Login")
+
+    with st.form("login_form"):
+
+        username = st.text_input("Username")
+        password = st.text_input("Password", type="password")
+
+        login = st.form_submit_button("Login")
+
+        if login:
+            role = db.check_login(username, password)
+            if role == "admin":
+                st.session_state.role = role
+                st.session_state.username = username
+                st.rerun()
+            else:
+                st.error("Invalid username or password.")
+
+    st.stop()
 
 # SIDEBAR
 st.sidebar.title("✦ PULSEFIT")
